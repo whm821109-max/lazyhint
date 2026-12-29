@@ -149,6 +149,15 @@ section.block{padding:56px 0 6px}
 .goal .bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:9px}
 .goal .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
 .goal .gt{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink-2)}
+.goal .bar i.over{background:#e5484d}
+.goal .remain{margin-top:8px;font-size:14px;font-weight:800}
+.goal .remain.over{color:#e5484d}
+.counter-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.counter-tools .chip{padding:8px 13px;min-height:36px}
+.counter-tools .chip.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.counter-tools label{font-size:13.5px;font-weight:800;color:var(--ink-2)}
+.counter-tools input[type=number]{width:110px;padding:8px 10px}
+.counter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 
 /* image tool */
 .imgtool-grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:26px;align-items:start}
@@ -911,19 +920,38 @@ dialog::backdrop{background:rgba(10,10,20,.5)}
   <!-- ===== 글자수 세기 ===== -->
   <section class="block wrap" id="counter">
     <div class="sec-head">
-      <h2>블로그 글자수 세기</h2>
-      <p>원고를 붙여넣으면 공백 포함·제외 글자수와 바이트를 바로 셉니다.</p>
+      <h2>블로그·자기소개서 글자수 세기</h2>
+      <p>원고를 붙여넣으면 공백 포함·제외 글자수와 바이트를 바로 셉니다. 자기소개서 제한에 맞춰 목표 글자수도 바꿀 수 있어요.</p>
     </div>
     <div class="counter-grid">
-      <textarea id="countIn" placeholder="여기에 블로그 원고를 붙여넣으세요."></textarea>
+      <div>
+        <textarea id="countIn" placeholder="여기에 블로그 원고나 자기소개서를 붙여넣으세요."></textarea>
+        <div class="counter-tools" aria-label="목표 글자수 설정">
+          <label>목표 글자수</label>
+          <button type="button" class="chip" data-goal="300">300자</button>
+          <button type="button" class="chip" data-goal="500">500자</button>
+          <button type="button" class="chip" data-goal="700">700자</button>
+          <button type="button" class="chip" data-goal="1000">1,000자</button>
+          <button type="button" class="chip on" data-goal="1500">1,500자</button>
+          <input type="number" id="goalInput" value="1500" min="1" step="50" aria-label="목표 글자수 직접 입력">
+          <label for="goalBasis">기준</label>
+          <button type="button" class="chip on" data-basis="no">공백 제외</button>
+          <button type="button" class="chip" data-basis="all">공백 포함</button>
+        </div>
+        <div class="counter-actions">
+          <button type="button" class="btn" id="countClear">전체 지우기</button>
+          <button type="button" class="btn" id="countCopy">원고 복사</button>
+        </div>
+      </div>
       <div class="stats">
         <div class="stat"><div class="v" id="stAll">0</div><div class="k">공백 포함 글자수</div></div>
         <div class="stat"><div class="v" id="stNo">0</div><div class="k">공백 제외 글자수</div></div>
         <div class="stat"><div class="v" id="stWord">0</div><div class="k">단어 수</div></div>
         <div class="stat"><div class="v" id="stByte">0</div><div class="k">바이트 (UTF-8)</div></div>
         <div class="goal">
-          <div class="gt"><span>목표 1,500자 (공백 제외)</span><span id="goalPct">0%</span></div>
+          <div class="gt"><span id="goalLabel">목표 1,500자 (공백 제외)</span><span id="goalPct">0%</span></div>
           <div class="bar"><i id="goalBar"></i></div>
+          <div class="remain" id="goalRemain">남은 글자수 1,500자</div>
         </div>
       </div>
     </div>
@@ -3123,16 +3151,61 @@ $("btnCnZip").addEventListener("click",async function(){
 cnSyncEditor();cnRender();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){cnRender();});
 
-$("countIn").addEventListener("input",function(){
-  var v=this.value;
-  var noSpace=v.replace(/\s/g,"").length;
-  $("stAll").textContent=v.length.toLocaleString();
+var goalCount=1500,goalBasis="no";
+function graphemes(text){
+  if(window.Intl&&Intl.Segmenter){
+    return Array.from(new Intl.Segmenter("ko",{granularity:"grapheme"}).segment(text),function(x){return x.segment;});
+  }
+  return Array.from(text);
+}
+function updateCounter(){
+  var v=$("countIn").value;
+  var all=graphemes(v);
+  var noSpace=all.filter(function(ch){return !/\s/.test(ch);}).length;
+  var current=goalBasis==="all"?all.length:noSpace;
+  $("stAll").textContent=all.length.toLocaleString();
   $("stNo").textContent=noSpace.toLocaleString();
   $("stWord").textContent=(v.trim()?v.trim().split(/\s+/).length:0).toLocaleString();
   $("stByte").textContent=new TextEncoder().encode(v).length.toLocaleString();
-  var pct=Math.min(100,Math.round(noSpace/1500*100));
-  $("goalPct").textContent=pct+"%";$("goalBar").style.width=pct+"%";
+  var pct=goalCount>0?Math.round(current/goalCount*100):0;
+  $("goalLabel").textContent="목표 "+goalCount.toLocaleString()+"자 ("+(goalBasis==="all"?"공백 포함":"공백 제외")+")";
+  $("goalPct").textContent=pct+"%";
+  $("goalBar").style.width=Math.min(100,pct)+"%";
+  $("goalBar").classList.toggle("over",current>goalCount);
+  var diff=goalCount-current;
+  $("goalRemain").textContent=diff>=0?"남은 글자수 "+diff.toLocaleString()+"자":"목표보다 "+Math.abs(diff).toLocaleString()+"자 초과했어요";
+  $("goalRemain").classList.toggle("over",diff<0);
+  document.querySelectorAll("[data-goal]").forEach(function(b){b.classList.toggle("on",Number(b.dataset.goal)===goalCount);});
+  document.querySelectorAll("[data-basis]").forEach(function(b){b.classList.toggle("on",b.dataset.basis===goalBasis);});
+}
+$("countIn").addEventListener("input",updateCounter);
+document.querySelectorAll("[data-goal]").forEach(function(b){
+  b.addEventListener("click",function(){goalCount=Number(b.dataset.goal);$("goalInput").value=goalCount;updateCounter();});
 });
+$("goalInput").addEventListener("input",function(){
+  var n=parseInt(this.value,10);
+  goalCount=isNaN(n)||n<1?1:n;
+  updateCounter();
+});
+document.querySelectorAll("[data-basis]").forEach(function(b){
+  b.addEventListener("click",function(){goalBasis=b.dataset.basis;updateCounter();});
+});
+$("countClear").addEventListener("click",function(){
+  $("countIn").value="";updateCounter();$("countIn").focus();toast("원고를 지웠어요");
+});
+$("countCopy").addEventListener("click",async function(){
+  var v=$("countIn").value;
+  if(!v){toast("복사할 원고가 없어요");return;}
+  try{
+    await navigator.clipboard.writeText(v);
+    toast("원고를 복사했어요");
+  }catch(e){
+    $("countIn").select();
+    document.execCommand("copy");
+    toast("원고를 복사했어요");
+  }
+});
+updateCounter();
 
 document.querySelectorAll("[data-dlg]").forEach(function(b){
   b.addEventListener("click",function(){$(b.dataset.dlg).showModal();});
