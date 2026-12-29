@@ -45,7 +45,7 @@ nav::-webkit-scrollbar{display:none}
 nav a{padding:9px 10px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 nav a:hover{background:var(--bg-soft);color:var(--ink)}
 .hd-cta{background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14.5px;padding:10px 16px;border-radius:10px;white-space:nowrap;min-height:40px}
-@media(max-width:760px){nav{display:none}.hd-cta{margin-left:auto}}
+@media(max-width:760px){nav{margin-left:auto;overflow:visible}nav a{display:none}nav a.guide-link{display:block;padding:9px 8px}.hd{gap:8px}.hd-cta{padding:10px 12px}}
 
 /* hero */
 .hero{padding:44px 0 8px;text-align:center}
@@ -288,7 +288,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:var(--bg-soft
 .ft .about{max-width:480px}
 .ft .about p{color:var(--ink-2);font-size:14px;margin-top:9px}
 .ft-links{display:flex;gap:8px;flex-wrap:wrap}
-.ft-links button{padding:10px 14px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;background:var(--card)}
+.ft-links button,.ft-links a{padding:10px 14px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;background:var(--card)}
 .copy{width:100%;font-size:12.5px;color:var(--ink-3);margin-top:6px}
 
 dialog{border:none;border-radius:18px;padding:0;max-width:min(620px,calc(100vw - 36px));width:100%;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
@@ -314,7 +314,7 @@ dialog::backdrop{background:rgba(10,10,20,.5)}
       <a href="#image-tool">용량·크기</a>
       <a href="#mosaic-tool">모자이크·워터마크</a>
       <a href="#counter">글자수 세기</a>
-      <a href="#guide">가이드</a>
+      <a class="guide-link" href="/guide/">가이드</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="hd-cta" href="#maker">무료로 만들기</a>
@@ -934,6 +934,7 @@ dialog::backdrop{background:rgba(10,10,20,.5)}
     <div class="sec-head">
       <h2>썸네일 제작 가이드</h2>
       <p>플랫폼별 추천 크기와, 클릭되는 썸네일을 만드는 기본 원칙입니다.</p>
+      <p><a href="/guide/"><b>가이드 글 10개 전체 보기 →</b></a></p>
     </div>
     <table>
       <thead><tr><th>용도</th><th>비율</th><th>추천 크기</th><th>메모</th></tr></thead>
@@ -980,6 +981,7 @@ dialog::backdrop{background:rgba(10,10,20,.5)}
       <p>블로거·유튜버·SNS 운영자를 위한 무료 썸네일·카드뉴스·이미지 도구입니다. 모든 작업은 브라우저 안에서 이루어지며, 입력한 문구와 사진은 서버로 전송되지 않습니다.</p>
     </div>
     <div class="ft-links">
+      <a href="/guide/">가이드</a>
       <button type="button" data-dlg="dlgPrivacy">개인정보처리방침</button>
       <button type="button" data-dlg="dlgTerms">이용약관</button>
       <button type="button" data-dlg="dlgContact">문의</button>
